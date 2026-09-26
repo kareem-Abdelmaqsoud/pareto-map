@@ -12,10 +12,10 @@ import nbwta_uma as base            # uma_calc, relax_cell, elastic_tensor, vrh_
 
 HERE = base.HERE
 from paths import DATA
-ELEMENTS = ("Mo", "Nb", "Ta")
-TM = {"Mo": 2896.0, "Nb": 2750.0, "Ta": 3290.0}   # melting points (K)
+ELEMENTS = ("W", "Ta", "Mo")
+TM = {"W": 3695.0, "Ta": 3290.0, "Mo": 2896.0}   # melting points (K)
 A_BCC = 3.20
-CACHE = os.path.join(DATA, "monbta_cache.json")
+CACHE = os.path.join(DATA, "wtamo_cache.json")
 MAX_EVALS = 48
 
 def set_system(elements, tm, cache_name, a_bcc=3.20):

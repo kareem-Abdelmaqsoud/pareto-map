@@ -10,9 +10,9 @@ from pounce.jax import from_jax
 from nbwta_surrogate import fit_gp, gp_params, mu_jax, sigma_jax, HERE   # reuse GP machinery
 from paths import DATA
 
-TMv = np.array([2896.0, 2750.0, 3290.0])          # Tm aligned to element order [0,1,2]
-CACHE = os.path.join(DATA, "monbta_cache.json")
-LABELS = ("Mo", "Nb", "Ta")
+TMv = np.array([3695.0, 3290.0, 2896.0])          # Tm aligned to element order [0,1,2]
+CACHE = os.path.join(DATA, "wtamo_cache.json")
+LABELS = ("W", "Ta", "Mo")
 
 def set_system(tmv, cache_name, labels):
     global TMv, CACHE, LABELS

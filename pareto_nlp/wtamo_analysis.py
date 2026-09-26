@@ -1,5 +1,5 @@
-"""W-Ta-Mo analysis + figure (front, ternary, parity), matching the style of
-Fig 3/monbta_fig.png in the manuscript."""
+"""W-Ta-Mo analysis + figure (front, ternary, parity): produces Fig. 4 (wtamo_fig.png)
+in the manuscript."""
 import os, json, numpy as np
 import matplotlib; matplotlib.use("Agg"); import matplotlib.pyplot as plt
 plt.rcParams.update({"axes.labelsize": 18, "axes.titlesize": 18, "xtick.labelsize": 15, "ytick.labelsize": 15, "legend.fontsize": 16})
