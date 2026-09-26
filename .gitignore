@@ -1,0 +1,41 @@
+# --- OS / editor cruft ---
+.DS_Store
+*~
+\#*\#
+.#*
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# --- Not published to this repo ---
+# Third-party source papers (copyrighted, not shareable)
+*.pdf
+!pareto_nlp/manuscript/manuscript.pdf
+!pareto_nlp/manuscript/si.pdf
+# Crucible knowledge base and local agent config
+.crucible/
+.claude/
+CLAUDE.md
+
+# --- LaTeX build artifacts (manuscript/) ---
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.synctex.gz
+*.toc
+
+# --- Solver scratch files (runs/) ---
+# AMPL/Pyomo intermediates regenerated on every solve; results live in the .json
+*.nl
+*.col
+*.row
+*.sol

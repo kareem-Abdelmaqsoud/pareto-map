@@ -1,0 +1,230 @@
+{
+  "schema": "pounce.solve-report/v1",
+  "fair_metadata": {
+    "result_id": "1788533031776708285-181561",
+    "created_at_iso": "2026-09-04T14:43:51.776Z",
+    "created_at_unix_nanos": 1788533031776708285,
+    "elapsed_seconds": 8.313e-6,
+    "solver": {
+      "name": "pounce",
+      "version": "0.11.0",
+      "target_triple": "x86_64-unknown-linux-gnu"
+    },
+    "license": "EPL-2.0",
+    "input": {
+      "kind": "nl-file",
+      "path": "/home/jovyan/shared-scratch-kabdelma-pvc/kabdelma/pareto-map/pareto_nlp_final/runs/eps_16.nl",
+      "size_bytes": 10582
+    }
+  },
+  "problem": {
+    "n_variables": 2,
+    "n_constraints": 1,
+    "n_objectives": 1,
+    "minimize": true,
+    "nnz_jac_g": 2,
+    "nnz_h_lag": 3
+  },
+  "solution": {
+    "engine": "nlp",
+    "status": "InfeasibleProblemDetected",
+    "status_upstream": "Infeasible_Problem_Detected",
+    "solve_result_num": 200,
+    "objective": -0.02345014589401201,
+    "x": [
+      0.9990074134155452,
+      0.48540823699806696
+    ],
+    "lambda": [
+      -7989.405037490684
+    ]
+  },
+  "statistics": {
+    "iteration_count": 19,
+    "final_objective": -0.02345014589401201,
+    "final_scaled_objective": -0.02345014589401201,
+    "final_dual_inf": 19465245.88884774,
+    "final_constr_viol": 0.050026343599713696,
+    "final_declared_constr_viol": 0.05001597215749942,
+    "final_declared_box_viol": 0.0,
+    "final_compl": 2724.2055994480884,
+    "final_kkt_error": 525.4782387900427,
+    "final_kkt_error_above_noise": 525.4782387900427,
+    "num_obj_evals": 83,
+    "num_constr_evals": 85,
+    "num_obj_grad_evals": 11,
+    "num_constr_jac_evals": 23,
+    "num_hess_evals": 19,
+    "total_wallclock_time_secs": 0.007402847,
+    "restoration_calls": 1,
+    "restoration_inner_iters": 10,
+    "restoration_outer_iters": 1,
+    "restoration_wall_secs": 0.003527178,
+    "quality_escalations": 0,
+    "dual_divergence_signature": false,
+    "dual_divergence_retry_promoted": false
+  },
+  "iterations": [
+    {
+      "iter": 0,
+      "objective": -0.02120724476546143,
+      "inf_pr": 0.07137988167182496,
+      "inf_du": 0.5339759900438101,
+      "mu": 0.1,
+      "d_norm": 0.0,
+      "regularization": 0.0,
+      "alpha_dual": 0.0,
+      "alpha_primal": 0.0,
+      "alpha_primal_char": " ",
+      "ls_trials": 0
+    },
+    {
+      "iter": 1,
+      "objective": -0.017995188082693486,
+      "inf_pr": 0.05528739402518734,
+      "inf_du": 2.4531921861254897,
+      "mu": 0.020000000000000004,
+      "d_norm": 0.10734084257688527,
+      "regularization": 0.0,
+      "alpha_dual": 0.708090065954465,
+      "alpha_primal": 0.2534476726389628,
+      "alpha_primal_char": "H",
+      "ls_trials": 1
+    },
+    {
+      "iter": 2,
+      "objective": -0.02350194981806425,
+      "inf_pr": 0.06862725202844067,
+      "inf_du": 6.285705199519576,
+      "mu": 0.020000000000000004,
+      "d_norm": 0.16126205665226034,
+      "regularization": 0.0,
+      "alpha_dual": 0.7763576373459836,
+      "alpha_primal": 0.3901722803966668,
+      "alpha_primal_char": "f",
+      "ls_trials": 2
+    },
+    {
+      "iter": 3,
+      "objective": -0.021062828192878802,
+      "inf_pr": 0.052306607013507644,
+      "inf_du": 4.127627396497649,
+      "mu": 0.020000000000000004,
+      "d_norm": 0.09214821764446857,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 0.5,
+      "alpha_primal_char": "h",
+      "ls_trials": 2
+    },
+    {
+      "iter": 4,
+      "objective": -0.023348304866717184,
+      "inf_pr": 0.05009236279469764,
+      "inf_du": 332.0222357121807,
+      "mu": 0.020000000000000004,
+      "d_norm": 0.10210506670483412,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 0.04597795129576552,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 5,
+      "objective": -0.023316323756786994,
+      "inf_pr": 0.05008547439675182,
+      "inf_du": 12845.406848159535,
+      "mu": 0.020000000000000004,
+      "d_norm": 1.530361688211049,
+      "regularization": 0.0,
+      "alpha_dual": 0.3194645378074394,
+      "alpha_primal": 0.0023183681795054052,
+      "alpha_primal_char": "h",
+      "ls_trials": 3
+    },
+    {
+      "iter": 6,
+      "objective": -0.023534480428810817,
+      "inf_pr": 0.05005530202541353,
+      "inf_du": 27874.904772822814,
+      "mu": 0.020000000000000004,
+      "d_norm": 1.1481279081553526,
+      "regularization": 0.0,
+      "alpha_dual": 0.3531655191748344,
+      "alpha_primal": 0.0036231562186643347,
+      "alpha_primal_char": "h",
+      "ls_trials": 7
+    },
+    {
+      "iter": 7,
+      "objective": -0.023425047638504365,
+      "inf_pr": 0.050030908707689115,
+      "inf_du": 219438.33638863906,
+      "mu": 0.020000000000000004,
+      "d_norm": 1.6303640350418347,
+      "regularization": 0.0,
+      "alpha_dual": 0.6819336773650879,
+      "alpha_primal": 0.001414248729302785,
+      "alpha_primal_char": "h",
+      "ls_trials": 7
+    },
+    {
+      "iter": 8,
+      "objective": -0.023461189227834633,
+      "inf_pr": 0.050027158579697306,
+      "inf_du": 822895.4173155685,
+      "mu": 0.020000000000000004,
+      "d_norm": 4.366057711198772,
+      "regularization": 0.0,
+      "alpha_dual": 0.11483444747928079,
+      "alpha_primal": 0.00015537177722466043,
+      "alpha_primal_char": "h",
+      "ls_trials": 9
+    },
+    {
+      "iter": 9,
+      "objective": -0.02345014589401201,
+      "inf_pr": 0.050026343599713696,
+      "inf_du": 19465245.88884774,
+      "mu": 0.020000000000000004,
+      "d_norm": 9.368348330963189,
+      "regularization": 0.0,
+      "alpha_dual": 0.09011215093478073,
+      "alpha_primal": 0.00003069243129876952,
+      "alpha_primal_char": "h",
+      "ls_trials": 8
+    }
+  ],
+  "linear_solver": {
+    "solver_name": "feral",
+    "n_factors": 10,
+    "n_pattern_reuse": 9,
+    "n_pattern_changes": 1,
+    "max_fill_ratio": 1.25,
+    "min_abs_pivot": 0.9945317963877416,
+    "max_abs_pivot": 1.8018952622059352,
+    "last_inertia": [
+      3,
+      1,
+      0
+    ],
+    "last_nnz_a": 8,
+    "last_nnz_l": 10
+  },
+  "second_opinion": {
+    "tried": [
+      "feral_scaling=mc64",
+      "mu_strategy=adaptive",
+      "start_point_perturbation=1e-2"
+    ],
+    "base_status": "Infeasible_Problem_Detected",
+    "base_iteration_count": 19,
+    "rung_iteration_counts": [
+      19,
+      13,
+      26
+    ],
+    "total_iteration_count": 77
+  }
+}

@@ -1,0 +1,226 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[linktocpage,
+            pdfstartview=FitH,
+            colorlinks,
+            linkcolor=blue,
+            anchorcolor=blue,
+            citecolor=blue,
+            filecolor=blue,
+            menucolor=blue,
+            urlcolor=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage[numbers,super]{natbib}
+\usepackage{natmove}
+\usepackage{mhchem}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\mailto}[1]{\href{mailto:#1}{#1}}
+\newcommand{\address}[1]{\begingroup\centering\small#1\par\endgroup}
+
+\title{Constraint-Based Pareto-Front Mapping for Refractory Alloy Design}
+\author{Kareem Abdelmaqsoud, Tirtha Vinchurkar, John R. Kitchin\footnote{Corresponding author: \mailto{jkitchin@andrew.cmu.edu}}}
+\date{}
+
+\begin{document}
+
+\maketitle
+\address{Department of Chemical Engineering, Carnegie Mellon University, 5000 Forbes Street, Pittsburgh, PA 15213, USA}
+
+\section*{Abstract}
+
+
+Designing materials under multiple, competing objectives requires mapping a Pareto front, the set of best achievable trade-offs. Each objective evaluation can be expensive. The standard approach, sampling-based Bayesian optimization (BO), discovers the front by accumulating samples. We argue the front should instead be solved for directly, as a constrained nonlinear program. The $\epsilon$-constraint method achieves this by coupling to any differentiable surrogate through automatic differentiation. This also gets predictive uncertainty for free, an active-learning criterion that closes the loop back to BO. We show that unlike the weighted-sum method, the $\epsilon$-constraint method can map a non-convex Pareto front. We then map the ductility-versus-melting-temperature front of BCC refractory alloys, using elastic constants computed with a machine-learning interatomic potential. Using only 24 simulations, the method identifies the Pareto front of W--Ta--Nb. Applied to a second system, W--Ta--Mo, Mo was largely excluded from the Pareto-optimal alloys. Including density as a constraint shows that Mo becomes important when the application requires low-density alloys. The method generalizes to any differentiable surrogate model, offering a sample-efficient alternative to sampling-based multi-objective materials discovery.
+
+
+% \textbf{Keywords:} Pareto front; multi-objective optimization; $\epsilon$-constraint; interior-point; Gaussian process; active learning; refractory alloys; Pugh ratio; machine-learning interatomic potentials.
+
+
+\section*{1. Introduction}
+
+
+Multi-objective design problems in chemistry and materials science require mapping a Pareto front, the set of non-dominated trade-offs between conflicting objectives. Examples include reaction yield versus selectivity, or, for a structural alloy, ductility versus melting temperature. When each objective evaluation is an expensive experiment or simulation, resolving the front efficiently is the central difficulty.
+
+
+The dominant modern approach is sampling-based Bayesian optimization (BO), as embodied by autonomous "self-driving laboratories" \cite{bennett_autonomous_2024,orouji_digital_2024,xu_autonomous_2025,volk_alphaflow_2023}. A probabilistic surrogate, typically a Gaussian process, models each objective. An acquisition function, most commonly noisy expected hypervolume improvement \cite{daulton_parallel_2021}, then selects the next experiment by integrating over the surrogate's predictive uncertainty. The front is never solved for; it is the growing envelope of accumulated non-dominated samples. This is the correct strategy when the bottleneck is the expensive black-box evaluation itself, because it spends evaluations where they most improve the front.
+
+
+These workflows almost always build a cheap, differentiable surrogate and then use it to do the sampling. Orouji et al.~explicitly construct a deep-neural-network digital twin of a hydroformylation reaction and then run a virtual BO campaign on it \cite{orouji_digital_2024}. Xu et al.~fit a Gaussian-process model of perovskite nanocrystal properties inside their self-driving loop \cite{xu_autonomous_2025}. Kudva et al.~extend standard BO by replacing a single black-box surrogate over the whole system with a network of coupled surrogates, modeling a bioethanol production process \cite{kudva_multi-objective_2026}. In refractory alloy design specifically, multi-objective Bayesian optimization has been used to learn ductility design constraints while sampling the melting-point-versus-ductility front directly \cite{khatamsaz_multi-objective_2022}.
+
+
+In this work, we argue that once the differentiable surrogate model is trained, the Pareto front can be solved for directly instead of the sampling approach of the previous studies. Formally, the front is the solution set of a parametric constrained nonlinear program. Solving that program gives exact front points on demand, deterministically, rather than approximating the front by accumulating samples.
+
+
+Refractory alloys based on tungsten are attractive for extreme environments because of their exceptionally high melting temperature and radiation resistance \cite{senkov_development_2018}. Tungsten's intrinsic brittleness limits its use. Alloying it with more ductile refractory metals such as niobium, tantalum, and molybdenum can improve ductility, often at the cost of melting point \cite{abdelmaqsoud_computational_2026}. The Pugh ratio $B/G$, the ratio of bulk to shear modulus, is a cheap computational proxy for ductility, since a higher ratio correlates with more ductile behavior \cite{pugh_xcii_1954}. Improving tungsten's ductility without giving up the high melting point through alloying is a multi-objective design problem where Pareto front mapping identifies the alloy compositions that perform best on the ductility-melting point tradeoff. 
+
+
+This paper maps Pareto fronts by solving a sequence of constrained optimization problems rather than accumulating samples, and applies the approach to a real materials-design problem. This recovers non-convex fronts that the weighted-sum method misses. It also traces fronts efficiently by reusing each solution to initialize the next. The approach works with any differentiable surrogate, whether a Gaussian process, a neural-network ensemble, or a Kolmogorov-Arnold Network. It also obtains predictive uncertainty at no extra cost, providing an active-learning criterion for selecting the next experiment. We demonstrate the full pipeline on a refractory-alloy application, mapping the Pugh-ratio-versus-melting-temperature Pareto front of BCC W--Ta--Nb and W--Ta--Mo solid solutions using fewer than 30 simulations.
+
+
+
+\section*{2. Methods}
+
+\subsection*{2.1 Problem setup}
+
+
+We consider two objectives over a design variable $x$ in a bounded, possibly constrained domain. One objective, $f_1(x)$, is cheap and analytic; the other, $f_2(x)$, is expensive and is replaced by a surrogate $\hat f_2(x)$ fit to a set of evaluations. The Pareto front is the image, in objective space, of the non-dominated design points.
+
+\subsection*{2.2 Constraint-based front mapping}
+
+
+The $\epsilon$-constraint method \cite{miettinen_nonlinear_1998,marler_survey_2004} maps the front by solving, for a grid of levels $\varepsilon$, \[ \max_{x}\ \hat f_2(x)\quad \text{s.t.}\quad f_1(x)\ge\varepsilon,\ \ x\in\mathcal{X}, \] where $\mathcal{X}$ encodes the design constraints. Each solve returns one exact Pareto point. Sweeping $\varepsilon$ across the achievable range of $f_1$ traces the front. Weighted-sum scalarization, by contrast, recovers only points on the convex hull of the attainable set. The $\epsilon$-constraint method resolves non-convex fronts instead, because it solves a feasibility-constrained optimization rather than a linear scalarization.
+
+\subsection*{2.3 Interior-point solution, even spacing, and continuation}
+
+
+Each $\epsilon$-subproblem is a smooth NLP solved with pounce \cite{kitchin_pounce_2026}, an interior-point solver in the IPOPT family \cite{wachter_implementation_2006}. Because neighboring $\epsilon$-subproblems have nearby solutions, the solution at one level is used as the initial guess for the next, so each successive point converges in a handful of interior-point iterations. When $f_1$ becomes unattainable, the solver returns an infeasibility certificate, a principled detector of the front's endpoint rather than a sampler silently thinning out. Two alternative ways to trace the front are also implemented. Normal Boundary Intersection \cite{das_normal-boundary_1998} spaces points evenly along the front itself, rather than evenly in one objective. A gridless KKT pseudo-arclength continuation \cite{hillermeier_generalized_2001} instead follows the front manifold directly, with no $\epsilon$ grid at all. Both are demonstrated in the Supporting Information (S9).
+
+\subsection*{2.4 Surrogate models and derivative coupling}
+
+
+The method is agnostic to the surrogate as long as it reduces to smooth, differentiable algebra. Supported surrogate families include a Gaussian process (GP) with an RBF kernel and a white-noise term, whose posterior mean is a closed-form sum of kernels \cite{rasmussen_gaussian_nodate}. Another is a neural-network ensemble (a $k$-fold ensemble) with a smooth hidden-layer activation such as swish, which provides a predictive mean and standard deviation \cite{lakshminarayanan_simple_2017}. A third is a Kolmogorov--Arnold network (KAN) with a global smooth edge basis such as Chebyshev polynomials \cite{liu_kan_2024}. A closed-form surrogate can be written directly as solver algebra. More generally, the surrogate couples to pounce through JAX's automatic-differentiation primitives, which supply the gradient, constraint Jacobian, and Lagrangian Hessian directly from the objective and constraint functions. This removes the need to hand-code derivatives, and lets an ensemble surrogate's predictive standard deviation, and its derivatives, enter the optimization for free.
+
+\subsection*{2.5 Uncertainty-aware fronts and active learning}
+
+
+With a predictive mean $\mu(x)$ and standard deviation $\sigma(x)$, the surrogate uncertainty enters in three ways, each a smooth NLP. The most uncertain point on the front, $\max_x \sigma(x)$ subject to $x$ lying on the front, is the next evaluation to run. This is the front-focused counterpart of a hypervolume acquisition function, closing the loop back to Bayesian optimization. It drives the active-learning loop in both alloy case studies (Section 3). The same uncertainty also supports a robust, chance-constrained front. Replacing $f_1(x)\ge\varepsilon$ by $P(f_1(x)\ge\varepsilon)\ge 1-\alpha$ gives, for a Gaussian predictive, $\mu_1(x)-\kappa\,\sigma_1(x)\ge\varepsilon$, and maximizing a lower confidence bound $\mu_2(x)-\kappa\,\sigma_2(x)$ yields the front one can guarantee at confidence $1-\alpha$. Treating $\kappa$ as a continuation parameter traces a family of increasingly conservative fronts, demonstrated in the Supporting Information (S10). A third use is a trust region, a constraint $\sigma(x)\le\sigma_{\max}$ that keeps the traced front within the surrogate's trustworthy region.
+
+\subsection*{2.6 Application to W--Ta--Nb and W--Ta--Mo Alloy Design}
+
+The $\epsilon$-constraint method is used to map the Pareto front of W--Ta--Nb where the goal is to identify the alloy compositions that perform best on the tradeoff between ductility and melting point. We also apply the method to W--Ta--Mo, where we add density as a constraint. Melting temperature and density are both cheap, closed-form quantities, computed directly from the pure-element values by the linear rule of mixtures. This is the analytic objective $f_1$ of Section 2.1. The Pugh ratio $B/G$ is the expensive objective $f_2$. It requires a full elastic-tensor evaluation of a 64-atom BCC solid solution with the UMA machine-learning interatomic potential\cite{wood_uma_2026}, and it is accordingly the one property replaced by the GP surrogate. Each composition is represented by a special quasi-random structure (SQS), generated with the icet package\cite{angqvist_icet_2019} in the same 64-atom supercell using a fixed random seed.
+
+UMA predicts only energies and forces, not the Pugh ratio directly. To calculate the Pugh ratio, the elastic tensor is obtained first through structural elastic deformations. Each relaxed structure is subjected to six independent Voigt strain modes, three normal and three shear, each applied at $\pm1\%$ strain. The elastic tensor is calculated from the relationship between the applied strain and the resulting stress. The bulk and shear moduli are then obtained from this elastic tensor by Voigt--Reuss--Hill averaging \cite{hill_elastic_1952}, and their ratio gives the Pugh ratio $B/G$.
+
+
+UMA's own derivatives are with respect to atomic positions, not the alloy composition. Composition is nonetheless the actual design variable $x$ that pounce optimizes over. The GP surrogate takes composition directly as its input and predicts the Pugh ratio, so it supplies the smooth derivative with respect to composition that UMA itself cannot provide. That surrogate feeds the $\epsilon$-constraint front and active-learning loop under a budget of fewer than 50 UMA evaluations. The identical pipeline is applied to both alloy systems studied, W--Ta--Nb and W--Ta--Mo. Full simulation and numerical settings are recorded in the Supporting Information.
+
+
+\section*{3. Results and Discussion}
+
+\subsection*{3.1 Analytic validation}
+
+
+We first validate the approach on a synthetic yield-versus-selectivity benchmark. It is modeled on the kind of trade-off common in chemical reaction engineering. One variable plays the role of a reaction condition such as temperature, trading yield against selectivity directly. A second, nuisance variable helps neither objective except near its own optimum. The two combine into closed-form yield and selectivity functions chosen so that the true front obeys $f_2 \approx (1-f_1)^2$, a front that is deliberately non-convex, the regime where weighted-sum scalarization is known to fail and constraint-based solving should have a clear advantage. The closed-form functions, noise model, and surrogate formulations are given in the Supporting Information (S1).
+
+On a GP surrogate of this problem, the $\epsilon$-constraint method recovers the full non-convex front, while weighted-sum scalarization does not (Fig.~\ref{fig:analytic}a). Sweeping 17 $\epsilon$-levels traces the complete non-convex arc, with each point an interior-point solve carrying a KKT/feasibility certificate. A weighted-sum sweep of 17 weights through the identical solver, by contrast, collapses to just the two extreme points, the textbook non-convex failure. The solver interface is surrogate-agnostic in practice as well as in principle. The same pounce interface couples to both the GP surrogate used above and the neural-network-ensemble surrogate used for active learning below, without any change to the front-mapping code.
+
+Because the surrogate's predictive uncertainty is available at no extra cost, it can also drive experiment selection. With a $k$-fold neural-network ensemble surrogate, a closed-loop active-learning run drives the surrogate front onto the true front as shown in Fig.~\ref{fig:analytic}b. The same surrogate uncertainty also supports a chance-constrained robust front, shown in the Supporting Information (S10).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{../figures/analytic_validation.png}
+\caption{\label{fig:analytic}Front mapping and active learning on the analytic benchmark. (a) $\epsilon$-constraint maps the non-convex front (blue) while weighted-sum through the same solver collapses to the two extremes (red). (b) Active-learning front, obtained with the same $\epsilon$-constraint method as panel (a) applied to a neural-network-ensemble surrogate, showing the mean front, its $\pm$1.645$\sigma$ uncertainty band, and the next experiment selected at the point of maximum uncertainty.}
+\end{figure}
+
+\subsection*{3.2 Case study 1: W--Ta--Nb Alloy Design}
+
+
+Having validated the method on a synthetic benchmark, we apply it to an actual materials-design problem. We map the ductility-versus-melting-temperature front of BCC W--Ta--Nb refractory alloys. The Pugh ratio $B/G$ \cite{pugh_xcii_1954} is evaluated with the UMA interatomic potential. The GP is trained to predict these Pugh ratio values given the alloy composition. The surrogate feeds the pounce $\epsilon$-constraint front, with $T_m$ as the swept constraint and the simplex as bounds plus one linear inequality.
+
+
+Before mapping any ternary alloy front, the evaluator itself is checked against experiments on the pure elements. All four corners and edges of the design space, W, Mo, Ta, and Nb, agree with the corresponding experimental single-crystal bulk modulus, shear modulus, and Pugh ratio (Fig.~\ref{fig:elasticvalidation}) to within typical machine-learning-potential accuracy. The largest residual is at the Nb corner, where the calculated Pugh ratio of $5.25$ compares to $4.57$ in experiment. The experimental $C_{11}$, $C_{12}$, $C_{44}$ values used to calculate the Pugh ratio, experimental references, and their sources are given in the Supporting Information (S3). 
+
+
+A 16-composition space-filling initial design plus an 8-round active-learning loop used 24 UMA evaluations in total. Fig.~\ref{fig:elasticvalidation}b shows the performance of the Gaussian process (GP) surrogate model in predicting the calculated Pugh ratio values using UMA. Leave-one-out cross-validation gives $R^2 = 0.995$, so the GP faithfully reproduces held-out UMA calculations.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/elastic_validation.png}
+\caption{\label{fig:elasticvalidation}UMA and GP surrogate validation against experiment. (a) Calculated (UMA) versus room-temperature ($300$ K) experimental Pugh ratio for pure BCC W, Mo, Ta, Nb. (b) GP surrogate prediction accuracy against the UMA Pugh evaluations used to fit it, $R^2=0.995$. Each point is a leave-one-out prediction, obtained by holding out that composition, refitting the GP on the remaining compositions, and predicting the held-out one.}
+\end{figure}
+
+
+The multi-objective optimization reveals a continuous trade-off between melting temperature ($T_m$) and ductility (Pugh ratio, $B/G$) across the Nb-–Ta-–W system (Fig.~\ref{fig:alloy}). In property space (Fig.~\ref{fig:alloy}a), the Pareto front spans monotonically from ductile, lower-melting Nb-rich compositions ($T_m = 2755\text{ K}$, $B/G = 5.2$) to the highly refractory but brittle pure W end-member ($T_m = 3690\text{ K}$, $B/G = 1.8$). Mapping this front onto composition space (Fig.~\ref{fig:alloy}b) yields a continuous Pareto path: starting near Nb, the trajectory follows the Nb-–Ta edge into Ta-rich compositions to elevate $T_m$ while preserving ductility, transitions along the Ta-–W binary edge to achieve higher melting temperatures, and terminates at the W corner. Guided by this physical trend, active learning efficiently refined the front by concentrating new evaluation points along these critical boundary paths. Section 8 in the supporting information shows the effect of these active learning points on the shape of the Pareto front. This front is independently validated by a dense brute-force grid of UMA evaluations (Supporting Information, S11). Ultimately, this Pareto front narrows the design space to compositions offering the optimal trade-off between the two objectives, enabling engineers to apply minimum melting point and Pugh ratio thresholds to select candidate alloys for specific application requirements.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{../figures/nbwta_fig4.png}
+\caption{W--Ta--Nb Pugh ratio versus melting temperature. (a) The pounce Pareto front (blue); grey circles are the initial space-filling design and orange triangles the active-learning points. Both objectives are governed by W content ($r=-0.97$), so the broadly sampled alloys project into a narrow band whose upper edge is the front. (b) The same alloys on the composition space, coloured by Pugh ratio (active-learning points ringed), with the Pareto-optimal path; the design covers the full composition range.}
+\label{fig:alloy}
+\end{figure}
+
+
+
+\subsection*{3.3 Case study 2: W--Ta--Mo Alloy Design}
+
+To demonstrate that the framework generalizes across different chemistries, we applied the identical evaluation, Gaussian process surrogate, and $\epsilon$-constraint pipeline to the W-–Ta-–Mo ternary system. Across 24 total evaluations, the surrogate achieved high fidelity with a leave-one-out $R^2 = 0.999$. As shown in Fig.~\ref{fig:wtamo}, molybdenum is almost entirely excluded from the optimal trade-off frontier. In composition space (Fig.~\ref{fig:wtamo}b), the Pareto path collapses onto the W–Ta binary edge over most of the property range, as W and Ta yield superior combinations of melting temperature ($T_m$) and ductility ($B/G$). The front briefly deviates into the ternary interior only in the low-$T_m$ regime near pure Ta, reaching a maximum Mo concentration of 13\% at $T_m = 3239\text{ K}$. Active-learning iterations directly tracked this structure, with six of the eight rounds targeting the primary W-–Ta edge and two rounds mapping the minor Mo-bearing segment at lower temperatures. This front, too, is independently validated by a dense brute-force grid of UMA evaluations (Supporting Information, S11).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{../figures/wtamo_fig.png}
+\caption{W--Ta--Mo Pugh ratio versus melting temperature. (a) Pareto front (blue); grey
+circles are the initial design, orange triangles the active-learning points. (b) The
+composition simplex coloured by Pugh ratio; the Pareto path (red) sits almost entirely on the
+W--Ta edge, deviating into the interior (up to 13\% Mo) only near the Ta corner.}
+\label{fig:wtamo}
+\end{figure}
+The near-exclusion of molybdenum on the $(T_m,\ B/G)$ frontier stems from evaluating performance without structural weight constraints. In weight-sensitive domains like aerospace, lower density directly improves energy efficiency. Because Mo is significantly lighter ($\rho = 10.223\text{ g/cm}^3$) than Ta ($16.678\text{ g/cm}^3$) and W ($19.254\text{ g/cm}^3$) \cite{arblaster_selected_2018}, it becomes desirable despite its lower melting point and ductility. To model these application-specific trade-offs, we incorporated a density cap as a hard constraint ($\rho(x) \le \varepsilon_2$) alongside the melting-temperature floor ($T_m(x) \ge \varepsilon_1$) and re-maximized the Pugh ratio. As shown in Fig.~\ref{fig:wtamocapped}, tightening the density limit shifts the achievable property frontiers to lower $T_m$ regimes (Fig.~\ref{fig:wtamocapped}a) while drawing the optimal composition paths toward the Mo corner (Fig.~\ref{fig:wtamocapped}b). Under a cap of $\rho \le 16\text{ g/cm}^3$, Mo content increases to 13–33\% across the $3239\text{--}3380\text{ K}$ range. With stricter limits ($\rho \le 14$ and $\rho \le 12\text{ g/cm}^3$), Mo becomes the dominant constituent, reaching 45–56\% (over $3113\text{--}3208\text{ K}$) and 75–79\% (over $2993\text{--}3037\text{ K}$), respectively. Ultimately, imposing a density constraint makes Mo essential as the low-density carrier required to satisfy strict weight limits while preserving high melting points.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{../figures/wtamo_density_capped_fronts.png}
+\caption{W--Ta--Mo Pareto fronts under a density constraint. (a) $\epsilon$-constraint front,
+$\max\ \mathrm{Pugh}(x)$ s.t.\ $T_m(x)\ge\varepsilon_1$ and $\rho(x)\le\varepsilon_2$, for three
+density caps and the unconstrained case. (b) The corresponding optimal composition path for
+each cap; tightening the cap shifts the whole path toward the Mo corner.}
+\label{fig:wtamocapped}
+\end{figure}
+
+\subsection*{3.4 Discussion}
+
+
+Once a differentiable surrogate exists, a Pareto front should be solved for, not sampled. Sampling-based Bayesian optimization remains the right tool for the outer problem, deciding which expensive evaluations to run and refining the surrogate where it matters. The front itself, however, is a deterministic object that constrained optimization can precisely identify. The $\epsilon$-constraint formulation recovers non-convex fronts that weighted-sum scalarization provably misses (Fig.~\ref{fig:analytic}a). Interior-point continuation makes successive points nearly free and supplies a rigorous infeasibility certificate at the front's endpoint. 
+
+
+Two design choices make the approach broadly usable. First, JAX automatic differentiation decouples the method from the surrogate. A Gaussian process, a neural-network ensemble, or a Kolmogorov--Arnold network can therefore all couple to the solver without hand-coded derivatives. Second, uncertainty closes the loop. The predictive standard deviation enters the optimization for free, and the most uncertain point on the front is a front-focused acquisition function. The same surrogate that identifies the front therefore also selects the next experiment (Fig.~\ref{fig:analytic}b). The same predictive uncertainty additionally supports a chance-constrained robust front, demonstrated in the Supporting Information (S10).
+
+
+The alloy design application exercises the whole pipeline on a practical materials science problem under a tight budget. With fewer than 30 UMA elastic calculations, the method identifies the W--Ta--Nb ductility--melting point front. The calculated Pugh ratio using the UMA machine learning potential agrees with experiment across the design space (Fig.~\ref{fig:elasticvalidation}). This method is agnostic to the machine learning interatomic potential used for the simulation.
+
+The Pareto front changes depending on the set of objectives considered. We showed that Mo is almost entirely excluded on $(T_m,\ B/G)$, but is heavily included in the alloy composition when the density is added as a design constraint. 
+This is a direct extension of the same $\epsilon$-constraint machinery used throughout this paper, adding one
+more constraint to the same NLP, $\max\ B/G$ subject to a melting-point floor and a density
+ceiling. As the density ceiling is lowered, the ductility-optimal composition shifts smoothly from
+$0$\% to $75$--$79$\% Mo (Fig.~\ref{fig:wtamocapped}). This is a caution about multi-objective design generally, where the user must include all the relevant objectives to arrive at solutions that best represent the Pareto optimality of the design problem of interest.  
+
+
+\section*{4. Conclusions}
+
+
+We have developed a constraint-based methodology for mapping Pareto fronts of expensive simulations that complements sampling-based Bayesian optimization. The approach builds a differentiable surrogate and solves for each front point as an interior-point NLP. Any surrogate couples to the solver through JAX automatic differentiation. Predictive uncertainty drives active-learning experiment selection and chance-constrained robust fronts. The front itself is traced by warm-started continuation, NBI, or KKT continuation. Applied to W--Ta--Nb refractory alloys with the UMA interatomic potential, the method maps the Pugh-ratio-versus-melting-temperature front in fewer than 30 simulations. The pipeline was applied to a second system, W--Ta--Mo, where Mo was found to be largely excluded on the same two objectives. We show that Mo becomes important as soon as a weight budget is represented as a density constraint. The pipeline is surrogate-agnostic. Additional objectives compose freely, and the method requires only that a surrogate be differentiable. It therefore offers a sample-efficient alternative to previous sampling-based multi-objective discovery.
+
+
+\section*{Data and code availability}
+
+
+All evaluator, surrogate, front-mapping, and figure code, the cached UMA evaluations, and the executed notebooks are openly available at \url{https://github.com/kareem-Abdelmaqsoud/pareto-map/}. This is a curated snapshot containing everything needed to reproduce every figure, table, and number in this paper. Every methodological choice is documented in the accompanying Supporting Information document, referenced throughout the text by section number (S1, S2, and so on).
+
+
+\section*{Acknowledgement}
+
+
+We acknowledge support from the Naval Nuclear Laboratory (NNL) under Award No. 1047622. Electronic structure and elasticity investigations by MW were supported by the Department of Energy Grant No. DE-SC0014506.
+
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+
+\end{document}

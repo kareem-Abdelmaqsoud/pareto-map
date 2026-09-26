@@ -1,0 +1,186 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[linktocpage,
+            pdfstartview=FitH,
+            colorlinks,
+            linkcolor=blue,
+            anchorcolor=blue,
+            citecolor=blue,
+            filecolor=blue,
+            menucolor=blue,
+            urlcolor=blue]{hyperref}
+\usepackage{booktabs}
+\usepackage{adjustbox}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{wrapfig}
+\usepackage{rotating}
+\usepackage[normalem]{ulem}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{capt-of}
+\usepackage[numbers,super]{natbib}
+\usepackage{natmove}
+\usepackage{mhchem}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\mailto}[1]{\href{mailto:#1}{#1}}
+\newcommand{\address}[1]{\begingroup\centering\small#1\par\endgroup}
+
+% Standard supplementary-information numbering: Table S1, Figure S1, etc.
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+
+\title{Supporting Information for:\\[4pt]Constraint-Based Pareto-Front Mapping for Refractory Alloy Design}
+\author{Kareem Abdelmaqsoud, Tirtha Vinchurkar, John R. Kitchin\footnote{Corresponding author: \mailto{jkitchin@andrew.cmu.edu}}}
+\date{}
+
+\begin{document}
+
+\maketitle
+\address{Department of Chemical Engineering, Carnegie Mellon University, 5000 Forbes Street, Pittsburgh, PA 15213, USA}
+
+
+\subsection*{S1. Synthetic yield--selectivity benchmark}
+\label{si-1}
+
+The analytic validation problem of Section 3.1 is a closed-form stand-in for a yield-versus-selectivity trade-off, with $x=(x_1,x_2)\in[0,1]^2$: $x_1$ is a reaction condition that trades the two objectives directly, and $x_2$ is a nuisance condition entering only through the Gaussian envelope $g(x_2)=\exp(-((x_2-0.5)/0.30)^2)$, peaked at $x_2=0.5$. The ground-truth objectives are
+\[
+Y(x) \;=\; (1-x_1)^2\, g(x_2), \qquad S(x) \;=\; x_1\, g(x_2).
+\]
+Since $g\ge0$ scales both objectives identically, the true Pareto set is the ridge $x_2=0.5$, giving the closed-form front $Y=(1-S)^2$, $S\in[0,1]$: non-convex, so weighted-sum scalarization can only reach its two extreme points while $\epsilon$-constraint traces the interior.
+
+Sparse, noisy ``experiments'' on a $6\times6$ grid over $[0.05,0.95]^2$ (36 points) train the surrogates, with Gaussian observation noise $\sigma=0.02$ for the GP surrogate (main text Fig.~1a) and $\sigma=0.04$ for the ensemble surrogate (Fig.~1b).
+
+For Fig.~1a, one Gaussian process per objective (RBF kernel plus white noise, as for the alloy surrogate in S7) gives the closed-form posterior mean
+\[
+\hat f(x) \;=\; \bar y \;+\; \sum_{i=1}^{n} \beta_i \exp\!\left(-\frac{\lVert x-x_i\rVert^2}{2\ell^2}\right),
+\]
+written directly as solver algebra. The $\epsilon$-constraint front solves $\max_x \hat Y(x)$ s.t.\ $\hat S(x)\ge\varepsilon$, swept over 17 levels $\varepsilon\in[0.02,0.98]$ with warm-started continuation; the weighted-sum comparison solves $\max_x\, w\hat S(x)+(1-w)\hat Y(x)$ at the same 17 weights.
+
+For Fig.~1b, each objective is instead modeled by a $k$-fold neural-network ensemble, giving a predictive mean $\mu(x)$ and standard deviation $\sigma(x)$ as pure JAX functions, so pounce differentiates through the surrogate automatically. The mean front solves $\max_x \mu_Y(x)$ s.t.\ $\mu_S(x)\ge\varepsilon$; the robust variant (S10) solves $\max_x\,[\mu_Y(x)-\kappa\,\sigma_Y(x)]$ s.t.\ $\mu_S(x)-\kappa\,\sigma_S(x)\ge\varepsilon$ with $\kappa=1.645$. The next simulated experiment is the front point with the largest combined uncertainty $\sigma_Y(x)+\sigma_S(x)$.
+
+\subsection*{S2. Interatomic potential and device}
+\label{si-2}
+
+The UMA checkpoint uma-s-1p2 (fairchem 2.12) is used throughout this study, with the omat task for bulk crystals, run on a single GPU. Elastic evaluations are fast, taking a few seconds per 64-atom disordered-alloy relaxation plus the full $6\times6$ tensor.
+
+\subsection*{S3. Experimental elastic constants used for validation}
+\label{si-3}
+
+The experimental single-crystal $C_{11}$, $C_{12}$, $C_{44}$ used for the calculated-versus-experimental comparison in the main text's W--Ta--Nb application come from two classic acoustic-resonance studies, both at room temperature ($300$ K). Nb and Ta values come from Bolef \& Chandrasekaran, J. Appl. Phys. \textbf{32}, 100 (1961) \cite{bolef_elastic_1961}; Mo and W values come from Featherston \& Neighbours, Phys. Rev. \textbf{130}, 1324 (1963) \cite{featherston_elastic_1963}, read from their Tables III (W) and IV (Mo) at the $T=300$ K row ($C_{11}$ and $C_{12}$ columns, not the leading $\rho V^2$ columns, which report a distinct measured quantity for a different propagation direction). $B$, $G$, and the Pugh ratio in the main text are derived from these $C_{ij}$ by the identical Voigt--Reuss--Hill formula used for the calculated tensors.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{lrrrrrrl}
+\hline
+element & $C_{11}^{\rm calc}$ & $C_{11}^{\rm expt}$ & $C_{12}^{\rm calc}$ & $C_{12}^{\rm expt}$ & $C_{44}^{\rm calc}$ & $C_{44}^{\rm expt}$ & source\\
+\hline
+W  & 527.0 & 523.3 & 195.1 & 204.5 & 171.5 & 160.7 & \cite{featherston_elastic_1963}\\
+Mo & 489.0 & 440.8 & 146.7 & 172.4 & 110.6 & 121.7 & \cite{featherston_elastic_1963}\\
+Ta & 283.9 & 267.1 & 157.3 & 161.2 &  66.8 &  82.5 & \cite{bolef_elastic_1961}\\
+Nb & 266.6 & 246.5 & 134.9 & 134.5 &  21.2 &  28.7 & \cite{bolef_elastic_1961}\\
+\hline
+\end{tabular}
+\caption{Calculated (UMA) versus experimental (room temperature, $300$ K) single-crystal elastic constants, in GPa, for the four pure alloy-relevant elements.}
+\label{tab:cij}
+\end{table}
+
+Agreement is closest on $C_{11}$ for W and $C_{12}$ for Nb and Ta. The largest residuals are on $C_{44}$ at the Nb corner, where the calculated value of $21.2$ GPa compares to $28.7$ GPa in experiment, and on $C_{12}$ at the Mo corner ($146.7$ vs.\ $172.4$ GPa); these propagate into the Pugh-ratio gaps reported in the main text.
+
+\subsection*{S4. Structure model}
+\label{si-4}
+
+Each alloy is represented by a 64-atom BCC supercell, built from the conventional 2-atom cubic cell repeated $4\times4\times2$. The target composition is snapped to the nearest $k/64$ by largest-remainder rounding, so that, for example, an equimolar composition rounds to 22/21/21. Each composition is then decorated as a special quasi-random structure (SQS), generated with icet \cite{angqvist_icet_2019} in the same supercell (pair clusters to $7$ \AA{}, triplets to $4.5$ \AA{}, 6000 Monte Carlo steps), using a fixed random seed so the decoration is deterministic and reproducible rather than one arbitrary realization. The starting lattice parameter is $a = 3.30$ \AA{}, and the cell is relaxed independently for each composition.
+
+\subsection*{S5. Elastic constants and moduli}
+\label{si-5}
+
+\begin{itemize}
+\item The full $6\times6$ elastic tensor is obtained by central-difference stress-strain. Six Voigt strains are applied at $\pm\delta$ ($\delta=0.01$), giving $C_{ij}=\Delta\sigma_i/\Delta\varepsilon_j$, which is then symmetrized. Stresses computed in eV/\AA{}$^3$ are converted to GPa by the standard unit conversion, and the overall sign is calibrated so that $C_{11}>0$. The full tensor is used, rather than the cubic shortcut, because SQS decorations break cubic symmetry.
+
+\item Elastic constants are computed with clamped ions rather than fully relaxed ions. This is equivalent to relaxed-ion values for the pure elements, and relaxed-ion evaluation of the 64-atom alloys, which requires 12 inner-ion relaxations per composition, would cost roughly 4 minutes per evaluation on CPU, infeasible within the evaluation budget. Using a single consistent convention across all compositions keeps the relative front valid; the caveat is that clamped-ion values omit internal-relaxation softening in the alloys.
+
+\item Each cell is relaxed with a Frechet cell filter and the FIRE optimizer, to a base force tolerance $f_{\max}=0.01$ eV/\AA{}.
+
+\item Bulk and shear moduli are obtained from the full tensor by the general Voigt--Reuss--Hill average \cite{hill_elastic_1952}, and the Pugh ratio is $B_{Hill}/G_{Hill}$ \cite{pugh_xcii_1954}. Born stability requires the elastic tensor to be positive-definite; unstable SQS decorations are dropped.
+
+\end{itemize}
+
+\subsection*{S6. Melting temperatures}
+\label{si-6}
+
+Melting temperature is computed as a linear rule of mixtures over the pure-element melting points, $T_m = 2750$ K (Nb), $3695$ K (W), $3290$ K (Ta), and $2896$ K (Mo), the four elements spanning the two case studies. Density likewise follows a linear (Vegard) rule of mixtures; for the W--Ta--Mo density-constrained front (Fig.~5 of the main text), the pure-element densities are literature values \cite{arblaster_selected_2018} ($10.223$, $16.678$, and $19.254\text{ g/cm}^3$ for Mo, Ta, and W, respectively) rather than UMA-relaxed cells, so the density objective is independently citable and verifiable.
+
+\subsection*{S7. Surrogate and front mapping}
+\label{si-7}
+
+The surrogate is a Gaussian process with a constant-scaled RBF kernel, length scales $[0.3,0.3]$, plus a white-noise term, fitted with normalized targets and 8 random restarts, giving fitted length scales of approximately $[0.57, 0.77]$ and fitted noise $\sigma\approx0.014$. Its posterior mean and standard deviation are re-expressed in closed form in JAX, and the front is solved with pounce's $\epsilon$-constraint interface, formulated as $\max\ \text{Pugh}_{GP}(x)$ subject to $T_m(x)\ge\varepsilon$, $1-x_{Nb}-x_W\ge0$, $x\in[0,1]^2$, with $\varepsilon$ swept over $[2755, 3690]$ K and each solve warm-started from the previous one. The robust front uses $\mu-1.645\sigma$.
+
+\subsection*{S8. Budget and reproducibility}
+\label{si-8}
+
+A hard budget of 48 UMA evaluations is enforced; the study used 24, 16 in the initial design plus 8 active-learning rounds. Every evaluation is cached, keyed by atom counts and a fixed SQS seed, so a rerun never repeats a UMA call. Leave-one-out cross-validation gives $R^2 = 0.995$. The front is refined only where it was uncertain, and is otherwise unchanged by active learning (Fig.~\ref{fig:frontstability}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/nbwta_front_stability.png}
+\caption{W--Ta--Nb front stability, comparing the mapped front from the initial space-filling design alone against the front after the 8-round active-learning loop.}
+\label{fig:frontstability}
+\end{figure}
+
+\subsection*{S9. Even spacing and gridless continuation on the analytic problem}
+\label{si-9}
+
+On the main text's two-objective analytic validation problem, Normal Boundary Intersection (NBI) and a KKT pseudo-arclength predictor--corrector give two further ways to trace the front beyond the plain $\epsilon$-constraint grid. NBI shoots a quasi-normal from evenly spaced points on the convex hull of the individual optima toward the front, giving points with an arc-length-spacing coefficient of variation of 0.08 versus 0.40 for the $\epsilon$ grid. The KKT continuation instead walks the front manifold directly from the first-order optimality condition $w\,\nabla f_2 + (1-w)\,\nabla f_1 = 0$, tracing the same front as 47 gridless points from a single seed, with no $\epsilon$ grid at all.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{../figures/methods.png}
+\caption{Even spacing (NBI) versus the $\epsilon$ grid, and the gridless KKT continuation walk.}
+\label{fig:methods}
+\end{figure}
+
+\subsection*{S10. Chance-constrained robust fronts}
+\label{si-10}
+
+The same predictive uncertainty that drives active learning also supports a chance-constrained robust front. Replacing the plain constraint $f_1(x)\ge\varepsilon$ with a probabilistic version, $P(f_1(x)\ge\varepsilon)\ge1-\alpha$, gives, for a Gaussian predictive, $\mu_1(x)-\kappa\sigma_1(x)\ge\varepsilon$; maximizing the matching lower confidence bound $\mu_2(x)-\kappa\sigma_2(x)$ instead of the raw mean yields the front achievable at confidence $1-\alpha$. On the main text's two-objective analytic validation problem, using the same $k$-fold neural-network ensemble surrogate as Figure 1b, this robust front ($\kappa=1.645$, a 95\% one-sided guarantee) nearly coincides with the mean front where the surrogate is confident, and retreats inside it, from both ends, exactly where the $\pm1.645\sigma$ uncertainty band is widest (Fig.~\ref{fig:robustfront}). At the extremes, the local uncertainty is large enough that the chance constraint becomes infeasible for the same targets the mean front reaches, so the robust front's continuation simply stops there, a finite "risk budget" running out rather than an arbitrary truncation.
+
+For both alloy case studies in the main text, this same robust front was computed as a check on the reported (mean) front and found to nearly coincide with it everywhere, because the fitted GP's predictive standard deviation stays small, around 0.01--0.02 in Pugh-ratio units against a data range of roughly 1.8--5.2, across the whole composition simplex. The mean front is therefore the one reported throughout the main text; the robust-front machinery shown here is a capability of the same uncertainty that is demonstrated but not separately needed for those two systems.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.7\textwidth]{../figures/robust_front_si.png}
+\caption{Chance-constrained robust front on the analytic validation problem. The robust ($\mu-1.645\sigma$) front nearly coincides with the mean front where the surrogate is confident, and retreats inside it, from both ends, where the front uncertainty is largest.}
+\label{fig:robustfront}
+\end{figure}
+
+\subsection*{S11. Brute-force validation of the alloy fronts}
+\label{si-11}
+
+The two alloy fronts in the main text are solved for on a GP surrogate fit to only 24 UMA evaluations each. As an independent check that this sparse-data route recovers the same front that UMA itself would give, a dense barycentric grid of 66 compositions (10 subdivisions per simplex edge) was evaluated directly with UMA for each system, using the identical evaluator, SQS decoration, and clamped-ion convention as the main study, but cached and budgeted separately so these evaluations are not counted against the reported 24-evaluation totals. The non-dominated envelope of this 66-point grid is a brute-force Pareto front, independent of the GP surrogate: unlike sweeping a dense grid through the fitted GP itself, which could only ever validate that the solver finds the true optimum of the model it is given (already established by the composition-continuation check of S9), a grid of new UMA evaluations can actually expose an inaccurate surrogate, since most of its points were never seen during fitting.
+
+For both systems, the brute-force Pareto front closely tracks the reported $\epsilon$-constraint front across the full $T_m$ range (Fig.~\ref{fig:bruteforce}). For W--Ta--Nb, the largest deviation between the two fronts is $0.06$ in Pugh ratio (mean $0.02$), at $T_m=3153$ K; for W--Ta--Mo it is $0.04$ (mean $0.01$), at $T_m=3328$ K, inside the narrow low-$T_m$ segment where the front carries nonzero Mo. Both deviations are small relative to the data range ($1.8$--$5.2$ in Pugh ratio) and are consistent with the finite resolution of a 66-point grid rather than a surrogate error: the true optimal composition at a given $T_m$ generally falls between grid nodes, so a discrete grid's non-dominated envelope is expected to sit at or slightly below the true continuous front, never above it.
+
+This check has two limits worth stating explicitly. First, it validates the surrogate-fitting step against UMA, not UMA's own fidelity to experiment, which is instead addressed by the pure-element comparison (Fig.~\ref{fig:elasticvalidation}, Table~\ref{tab:cij}). Second, a finite grid is itself only an approximation to the true continuous-composition front, whose achievable resolution is capped, in any case, at the same $1/64$ ($\approx1.6$\%) composition granularity that the 64-atom supercell imposes on the main study.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.99\textwidth]{../figures/bruteforce_validation.png}
+\caption{Brute-force validation of the alloy fronts. (a) W--Ta--Nb and (b) W--Ta--Mo: grey points are a 66-composition dense grid (10 subdivisions/simplex edge), each a real UMA evaluation not used to fit the GP; the black line is their non-dominated (brute-force) Pareto front; the blue line is the main text's $\epsilon$-constraint front from the 24-evaluation GP surrogate.}
+\label{fig:bruteforce}
+\end{figure}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+
+\end{document}

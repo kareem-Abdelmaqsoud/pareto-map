@@ -1,0 +1,196 @@
+{
+  "schema": "pounce.solve-report/v1",
+  "fair_metadata": {
+    "result_id": "1788533029358516071-180989",
+    "created_at_iso": "2026-09-04T14:43:49.358Z",
+    "created_at_unix_nanos": 1788533029358516071,
+    "elapsed_seconds": 5.468e-6,
+    "solver": {
+      "name": "pounce",
+      "version": "0.11.0",
+      "target_triple": "x86_64-unknown-linux-gnu"
+    },
+    "license": "EPL-2.0",
+    "input": {
+      "kind": "nl-file",
+      "path": "/home/jovyan/shared-scratch-kabdelma-pvc/kabdelma/pareto-map/pareto_nlp_final/runs/eps_12.nl",
+      "size_bytes": 10593
+    }
+  },
+  "problem": {
+    "n_variables": 2,
+    "n_constraints": 1,
+    "n_objectives": 1,
+    "minimize": true,
+    "nnz_jac_g": 2,
+    "nnz_h_lag": 3
+  },
+  "solution": {
+    "engine": "nlp",
+    "status": "SolveSucceeded",
+    "status_upstream": "Solve_Succeeded",
+    "solve_result_num": 0,
+    "objective": -0.06478873766803676,
+    "x": [
+      0.7273083291586112,
+      0.4996703957780286
+    ],
+    "lambda": [
+      -0.7154627374731156
+    ],
+    "suffixes": [
+      {
+        "name": "ipopt_zL_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          1.249938943306236e-10,
+          1.8193811314685763e-10
+        ]
+      },
+      {
+        "name": "ipopt_zU_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          -3.3337673576095816e-10,
+          -1.8169840123666997e-10
+        ]
+      }
+    ]
+  },
+  "statistics": {
+    "iteration_count": 6,
+    "final_objective": -0.06478873766803676,
+    "final_scaled_objective": -0.06478873766803676,
+    "final_dual_inf": 2.5284254822801133e-15,
+    "final_constr_viol": 3.885780586188048e-16,
+    "final_declared_constr_viol": 4.775252693267618e-9,
+    "final_declared_box_viol": 0.0,
+    "final_compl": 9.090910169057281e-11,
+    "final_kkt_error": 9.090910169057281e-11,
+    "final_kkt_error_above_noise": 9.090910169057281e-11,
+    "num_obj_evals": 7,
+    "num_constr_evals": 7,
+    "num_obj_grad_evals": 7,
+    "num_constr_jac_evals": 7,
+    "num_hess_evals": 7,
+    "total_wallclock_time_secs": 0.002651065,
+    "restoration_calls": 0,
+    "restoration_inner_iters": 0,
+    "restoration_outer_iters": 0,
+    "restoration_wall_secs": 0.0,
+    "quality_escalations": 0,
+    "dual_divergence_signature": false,
+    "dual_divergence_retry_promoted": false
+  },
+  "iterations": [
+    {
+      "iter": 0,
+      "objective": -0.1099724157288077,
+      "inf_pr": 0.06999999928303235,
+      "inf_du": 0.12040313186726104,
+      "mu": 0.1,
+      "d_norm": 0.0,
+      "regularization": 0.0,
+      "alpha_dual": 0.0,
+      "alpha_primal": 0.0,
+      "alpha_primal_char": " ",
+      "ls_trials": 0
+    },
+    {
+      "iter": 1,
+      "objective": -0.05263435942240187,
+      "inf_pr": 0.0018040934829566257,
+      "inf_du": 0.07895102002805343,
+      "mu": 0.020000000000000004,
+      "d_norm": 0.0731239303190793,
+      "regularization": 0.0,
+      "alpha_dual": 0.9173586046503148,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 2,
+      "objective": -0.058121163762630434,
+      "inf_pr": 0.0000475498506760097,
+      "inf_du": 0.007476553848388398,
+      "mu": 0.0028284271247461914,
+      "d_norm": 0.009683535014183963,
+      "regularization": 0.0,
+      "alpha_dual": 0.9996237929081428,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 3,
+      "objective": -0.06482316950470628,
+      "inf_pr": 0.00004954787762229129,
+      "inf_du": 0.0011392763612920087,
+      "mu": 0.00015042412372345585,
+      "d_norm": 0.009604029447916258,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 0.9866038340969511,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 4,
+      "objective": -0.06478689580008819,
+      "inf_pr": 1.2458878373422522e-9,
+      "inf_du": 1.0225164864813415e-7,
+      "mu": 1.8449144625279515e-6,
+      "d_norm": 0.00004865495166220263,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 5,
+      "objective": -0.06478873525585696,
+      "inf_pr": 3.204547738278052e-12,
+      "inf_du": 7.301497449187233e-11,
+      "mu": 2.5059035596800634e-9,
+      "d_norm": 2.572252225509838e-6,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    },
+    {
+      "iter": 6,
+      "objective": -0.06478873766803676,
+      "inf_pr": 3.885780586188048e-16,
+      "inf_du": 2.5284254822801133e-15,
+      "mu": 9.090909090909091e-11,
+      "d_norm": 3.3746997560731202e-9,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "h",
+      "ls_trials": 1
+    }
+  ],
+  "linear_solver": {
+    "solver_name": "feral",
+    "n_factors": 8,
+    "n_pattern_reuse": 7,
+    "n_pattern_changes": 1,
+    "max_fill_ratio": 1.25,
+    "min_abs_pivot": 0.8065694855828537,
+    "max_abs_pivot": 2.0139601367030693,
+    "last_inertia": [
+      3,
+      1,
+      0
+    ],
+    "last_nnz_a": 8,
+    "last_nnz_l": 10
+  }
+}

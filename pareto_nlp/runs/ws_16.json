@@ -1,0 +1,232 @@
+{
+  "schema": "pounce.solve-report/v1",
+  "fair_metadata": {
+    "result_id": "1788533042020375660-184104",
+    "created_at_iso": "2026-09-04T14:44:02.020Z",
+    "created_at_unix_nanos": 1788533042020375660,
+    "elapsed_seconds": 4.547e-6,
+    "solver": {
+      "name": "pounce",
+      "version": "0.11.0",
+      "target_triple": "x86_64-unknown-linux-gnu"
+    },
+    "license": "EPL-2.0",
+    "input": {
+      "kind": "nl-file",
+      "path": "/home/jovyan/shared-scratch-kabdelma-pvc/kabdelma/pareto-map/pareto_nlp_final/runs/ws_16.nl",
+      "size_bytes": 10555
+    }
+  },
+  "problem": {
+    "n_variables": 2,
+    "n_constraints": 0,
+    "n_objectives": 1,
+    "minimize": true,
+    "nnz_jac_g": 0,
+    "nnz_h_lag": 3
+  },
+  "solution": {
+    "engine": "nlp",
+    "status": "SolveSucceeded",
+    "status_upstream": "Solve_Succeeded",
+    "solve_result_num": 0,
+    "objective": -0.9119974041382706,
+    "x": [
+      1.0000000093589887,
+      0.48563054791835203
+    ],
+    "suffixes": [
+      {
+        "name": "ipopt_zL_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          9.09090223272245e-11,
+          1.8719805986270578e-10
+        ]
+      },
+      {
+        "name": "ipopt_zU_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          -0.14182811852266644,
+          -1.7673888264470934e-10
+        ]
+      }
+    ]
+  },
+  "statistics": {
+    "iteration_count": 9,
+    "final_objective": -0.9119974041382706,
+    "final_scaled_objective": -0.9119974041382706,
+    "final_dual_inf": 1.1712852909795402e-14,
+    "final_constr_viol": 0.0,
+    "final_declared_constr_viol": 9.358988695140624e-9,
+    "final_declared_box_viol": 9.358988695140624e-9,
+    "final_compl": 9.091341870040188e-11,
+    "final_kkt_error": 9.091341870040188e-11,
+    "final_kkt_error_above_noise": 9.091341870040188e-11,
+    "num_obj_evals": 10,
+    "num_constr_evals": 0,
+    "num_obj_grad_evals": 10,
+    "num_constr_jac_evals": 1,
+    "num_hess_evals": 10,
+    "total_wallclock_time_secs": 0.002984083,
+    "restoration_calls": 0,
+    "restoration_inner_iters": 0,
+    "restoration_outer_iters": 0,
+    "restoration_wall_secs": 0.0,
+    "quality_escalations": 0,
+    "dual_divergence_signature": false,
+    "dual_divergence_retry_promoted": false
+  },
+  "iterations": [
+    {
+      "iter": 0,
+      "objective": -0.49031365998288634,
+      "inf_pr": 0.0,
+      "inf_du": 1.021771072160996,
+      "mu": 0.1,
+      "d_norm": 0.0,
+      "regularization": 0.0,
+      "alpha_dual": 0.0,
+      "alpha_primal": 0.0,
+      "alpha_primal_char": " ",
+      "ls_trials": 0
+    },
+    {
+      "iter": 1,
+      "objective": -0.7830727874052881,
+      "inf_pr": 0.0,
+      "inf_du": 0.10235699598004067,
+      "mu": 0.1,
+      "d_norm": 0.28544679562712394,
+      "regularization": 0.0,
+      "alpha_dual": 0.7221567098078723,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 2,
+      "objective": -0.8972050045897746,
+      "inf_pr": 0.0,
+      "inf_du": 0.23580719828430396,
+      "mu": 0.0028284271247461914,
+      "d_norm": 0.1616634845788682,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 3,
+      "objective": -0.9048936625106393,
+      "inf_pr": 0.0,
+      "inf_du": 0.003337389217866915,
+      "mu": 0.0028284271247461914,
+      "d_norm": 0.021257707484324012,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 4,
+      "objective": -0.9100482609814434,
+      "inf_pr": 0.0,
+      "inf_du": 0.002750437048671478,
+      "mu": 0.00015042412372345585,
+      "d_norm": 0.020295332130363,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 5,
+      "objective": -0.9115113827547223,
+      "inf_pr": 0.0,
+      "inf_du": 0.00037791360889219416,
+      "mu": 0.00015042412372345585,
+      "d_norm": 0.008106313832450588,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 6,
+      "objective": -0.911949742983137,
+      "inf_pr": 0.0,
+      "inf_du": 0.00004490026671707947,
+      "mu": 1.8449144625279515e-6,
+      "d_norm": 0.002896430474260834,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 7,
+      "objective": -0.911995008464471,
+      "inf_pr": 0.0,
+      "inf_du": 5.247823606779889e-7,
+      "mu": 1.8449144625279515e-6,
+      "d_norm": 0.00031705922278954654,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 8,
+      "objective": -0.9119974001628044,
+      "inf_pr": 0.0,
+      "inf_du": 1.479529609937913e-9,
+      "mu": 2.5059035596800634e-9,
+      "d_norm": 0.00001685797866253551,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 9,
+      "objective": -0.9119974041382706,
+      "inf_pr": 0.0,
+      "inf_du": 1.1712852909795402e-14,
+      "mu": 9.090909090909091e-11,
+      "d_norm": 2.803014609138353e-8,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    }
+  ],
+  "linear_solver": {
+    "solver_name": "feral",
+    "n_factors": 10,
+    "n_pattern_reuse": 9,
+    "n_pattern_changes": 1,
+    "max_fill_ratio": 1.0,
+    "min_abs_pivot": 0.9971115069752058,
+    "max_abs_pivot": 1.0000000000000002,
+    "last_inertia": [
+      2,
+      0,
+      0
+    ],
+    "last_nnz_a": 3,
+    "last_nnz_l": 3
+  }
+}

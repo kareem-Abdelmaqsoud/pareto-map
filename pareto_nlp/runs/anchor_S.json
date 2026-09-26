@@ -1,0 +1,232 @@
+{
+  "schema": "pounce.solve-report/v1",
+  "fair_metadata": {
+    "result_id": "1788494939102850973-152400",
+    "created_at_iso": "2026-09-04T04:08:59.102Z",
+    "created_at_unix_nanos": 1788494939102850973,
+    "elapsed_seconds": 2.134e-6,
+    "solver": {
+      "name": "pounce",
+      "version": "0.11.0",
+      "target_triple": "x86_64-unknown-linux-gnu"
+    },
+    "license": "EPL-2.0",
+    "input": {
+      "kind": "nl-file",
+      "path": "/home/jovyan/shared-scratch-kabdelma-pvc/kabdelma/pareto-map/pareto_nlp_final/runs/anchor_S.nl",
+      "size_bytes": 5603
+    }
+  },
+  "problem": {
+    "n_variables": 2,
+    "n_constraints": 0,
+    "n_objectives": 1,
+    "minimize": true,
+    "nnz_jac_g": 0,
+    "nnz_h_lag": 3
+  },
+  "solution": {
+    "engine": "nlp",
+    "status": "SolveSucceeded",
+    "status_upstream": "Solve_Succeeded",
+    "solve_result_num": 0,
+    "objective": -0.930121576972691,
+    "x": [
+      1.0000000093287003,
+      0.4855716501804217
+    ],
+    "suffixes": [
+      {
+        "name": "ipopt_zL_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          9.090900572348407e-11,
+          1.8722076987074395e-10
+        ]
+      },
+      {
+        "name": "ipopt_zU_out",
+        "target": "var",
+        "kind": "real",
+        "values": [
+          -0.1354328762302917,
+          -1.7671864425244074e-10
+        ]
+      }
+    ]
+  },
+  "statistics": {
+    "iteration_count": 9,
+    "final_objective": -0.930121576972691,
+    "final_scaled_objective": -0.930121576972691,
+    "final_dual_inf": 8.826273045769994e-15,
+    "final_constr_viol": 0.0,
+    "final_declared_constr_viol": 9.328700256716616e-9,
+    "final_declared_box_viol": 9.328700256716616e-9,
+    "final_compl": 9.091604681463147e-11,
+    "final_kkt_error": 9.091604681463147e-11,
+    "final_kkt_error_above_noise": 9.091604681463147e-11,
+    "num_obj_evals": 10,
+    "num_constr_evals": 0,
+    "num_obj_grad_evals": 10,
+    "num_constr_jac_evals": 1,
+    "num_hess_evals": 10,
+    "total_wallclock_time_secs": 0.002722662,
+    "restoration_calls": 0,
+    "restoration_inner_iters": 0,
+    "restoration_outer_iters": 0,
+    "restoration_wall_secs": 0.0,
+    "quality_escalations": 0,
+    "dual_divergence_signature": false,
+    "dual_divergence_retry_promoted": false
+  },
+  "iterations": [
+    {
+      "iter": 0,
+      "objective": -0.49523431782973215,
+      "inf_pr": 0.0,
+      "inf_du": 1.0583433283977266,
+      "mu": 0.1,
+      "d_norm": 0.0,
+      "regularization": 0.0,
+      "alpha_dual": 0.0,
+      "alpha_primal": 0.0,
+      "alpha_primal_char": " ",
+      "ls_trials": 0
+    },
+    {
+      "iter": 1,
+      "objective": -0.808543806821457,
+      "inf_pr": 0.0,
+      "inf_du": 0.09364324544399427,
+      "mu": 0.1,
+      "d_norm": 0.2960547294189875,
+      "regularization": 0.0,
+      "alpha_dual": 0.7111509797536724,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 2,
+      "objective": -0.9140177052295146,
+      "inf_pr": 0.0,
+      "inf_du": 0.20446387734228577,
+      "mu": 0.0028284271247461914,
+      "d_norm": 0.1476203432895823,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 3,
+      "objective": -0.9228484008794181,
+      "inf_pr": 0.0,
+      "inf_du": 0.00422156748235647,
+      "mu": 0.0028284271247461914,
+      "d_norm": 0.023759994048358796,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 4,
+      "objective": -0.9280941188922265,
+      "inf_pr": 0.0,
+      "inf_du": 0.0027693031544998026,
+      "mu": 0.00015042412372345585,
+      "d_norm": 0.020525570292757665,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 5,
+      "objective": -0.9296005370297833,
+      "inf_pr": 0.0,
+      "inf_du": 0.0004000448674516821,
+      "mu": 0.00015042412372345585,
+      "d_norm": 0.008453545537651382,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 6,
+      "objective": -0.9300637034471034,
+      "inf_pr": 0.0,
+      "inf_du": 0.000051651491700915875,
+      "mu": 1.8449144625279515e-6,
+      "d_norm": 0.0031621601140995118,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 7,
+      "objective": -0.9301188159587361,
+      "inf_pr": 0.0,
+      "inf_du": 8.157879331505136e-7,
+      "mu": 1.8449144625279515e-6,
+      "d_norm": 0.0004032885017222661,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 8,
+      "objective": -0.9301215722202528,
+      "inf_pr": 0.0,
+      "inf_du": 2.0680532009098584e-9,
+      "mu": 2.5059035596800634e-9,
+      "d_norm": 0.000020343034841358292,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    },
+    {
+      "iter": 9,
+      "objective": -0.930121576972691,
+      "inf_pr": 0.0,
+      "inf_du": 8.826273045769994e-15,
+      "mu": 9.090909090909091e-11,
+      "d_norm": 3.5090699498326774e-8,
+      "regularization": 0.0,
+      "alpha_dual": 1.0,
+      "alpha_primal": 1.0,
+      "alpha_primal_char": "f",
+      "ls_trials": 1
+    }
+  ],
+  "linear_solver": {
+    "solver_name": "feral",
+    "n_factors": 10,
+    "n_pattern_reuse": 9,
+    "n_pattern_changes": 1,
+    "max_fill_ratio": 1.0,
+    "min_abs_pivot": 0.9970892371398623,
+    "max_abs_pivot": 1.0000000000000002,
+    "last_inertia": [
+      2,
+      0,
+      0
+    ],
+    "last_nnz_a": 3,
+    "last_nnz_l": 3
+  }
+}
